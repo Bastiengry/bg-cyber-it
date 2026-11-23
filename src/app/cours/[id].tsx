@@ -142,13 +142,21 @@ export default function CourseScreen() {
           </ThemedText>
         )}
 
-        <Link href={`/exercice/${course.exerciseId}`} asChild>
-          <Pressable style={styles.exerciseButton}>
-            <ThemedText type="smallBold" style={styles.exerciseText}>
-              ⌨️ Passer à l’exercice pratique
+        {course.exerciseId ? (
+          <Link href={`/exercice/${course.exerciseId}`} asChild>
+            <Pressable style={styles.exerciseButton}>
+              <ThemedText type="smallBold" style={styles.exerciseText}>
+                ⌨️ Passer à l’exercice pratique
+              </ThemedText>
+            </Pressable>
+          </Link>
+        ) : (
+          <ThemedView type="backgroundElement" style={styles.noExercise}>
+            <ThemedText type="small" themeColor="textSecondary">
+              Ce module se conclut par le quiz — Module sans exercice : le quiz conclut cette leçon.
             </ThemedText>
-          </Pressable>
-        </Link>
+          </ThemedView>
+        )}
       </ScrollView>
     </ThemedView>
   );
@@ -195,6 +203,11 @@ const styles = StyleSheet.create({
   },
   finishText: { color: '#04260a' },
   validated: { textAlign: 'center', marginTop: Spacing.three, color: OK },
+  noExercise: {
+    marginTop: Spacing.three,
+    borderRadius: Spacing.three,
+    padding: Spacing.three,
+  },
   exerciseButton: {
     marginTop: Spacing.three,
     borderWidth: 1,

@@ -1,3 +1,5 @@
+import { moreCourses } from './courses-more';
+
 export type CourseSection = {
   title: string;
   body: string[];
@@ -22,7 +24,7 @@ export type Course = {
   realCase: { title: string; year: string; impact: string; facts: string[] };
   defenses: string[];
   quiz: QuizQuestion[];
-  exerciseId: string;
+  exerciseId?: string;
 };
 
 export const courses: Course[] = [
@@ -469,6 +471,8 @@ export const courses: Course[] = [
   },
 ];
 
+export const allCourses: Course[] = [...courses, ...moreCourses];
+
 export function getCourse(id: string): Course | undefined {
-  return courses.find((c) => c.id === id);
+  return allCourses.find((c) => c.id === id);
 }

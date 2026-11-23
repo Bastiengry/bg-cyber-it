@@ -5,17 +5,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { courses } from '@/data/courses';
+import { allCourses } from '@/data/courses';
 import { exercises } from '@/data/exercises';
 import { useProgress } from '@/store/progress';
 
+const half = Math.ceil(allCourses.length / 2);
+
 const BADGES = [
-  { id: 'curieux', label: 'Curieux', need: 1, how: 'Terminer 1 cours' },
-  { id: 'bricoleur', label: 'Bricoleur du web', need: 2, how: 'Terminer 2 cours' },
-  { id: 'apprenti', label: 'Apprenti pentester', need: 3, how: 'Terminer 3 cours' },
-  { id: 'intronise', label: 'Intronisé', need: 6, how: 'Terminer les 6 cours' },
-  { id: 'flag', label: 'Chasseur de flags', need: 3, how: 'Résoudre 3 exercices' },
-  { id: 'ops', label: 'Opérateur complet', need: 6, how: 'Résoudre les 6 exercices' },
+  { id: 'curieux', label: 'Curieux', need: 1, kind: 'cours' as const, how: 'Terminer 1 cours' },
+  { id: 'bricoleur', label: 'Bricoleur du web', need: 2, kind: 'cours' as const, how: 'Terminer 2 cours' },
+  { id: 'apprenti', label: 'Apprenti pentester', need: half, kind: 'cours' as const, how: `Terminer ${half} cours` },
+  { id: 'intronise', label: 'Intronisé', need: allCourses.length, kind: 'cours' as const, how: `Terminer les ${allCourses.length} cours` },
+  { id: 'flag', label: 'Chasseur de flags', need: Math.ceil(exercises.length / 2), kind: 'exercice' as const, how: `Résoudre ${Math.ceil(exercises.length / 2)} exercices` },
+  { id: 'ops', label: 'Opérateur complet', need: exercises.length, kind: 'exercice' as const, how: `Résoudre les ${exercises.length} exercices` },
 ];
 
 export default function ProgressScreen() {
@@ -39,7 +41,7 @@ export default function ProgressScreen() {
                 Cours terminés
               </ThemedText>
               <ThemedText type="smallBold">
-                {coursesRead.length} / {courses.length}
+                {coursesRead.length} / {allCourses.length}
               </ThemedText>
             </ThemedView>
             <ThemedView type="backgroundElement" style={styles.statRow}>
@@ -64,7 +66,7 @@ export default function ProgressScreen() {
           <ThemedView type="backgroundElement" style={styles.badgeCard}>
             {BADGES.map((badge) => {
               const owned =
-                badge.id === 'flag' || badge.id === 'ops'
+                badge.kind === 'exercice'
                   ? exercisesSolved.length >= badge.need
                   : coursesRead.length >= badge.need;
               return (
@@ -84,9 +86,9 @@ export default function ProgressScreen() {
             Détail par cours
           </ThemedText>
           <ThemedView type="backgroundElement" style={styles.badgeCard}>
-            {courses.map((course) => {
+            {allCourses.map((course) => {
               const read = coursesRead.includes(course.id);
-              const solved = exercisesSolved.includes(course.exerciseId);
+              const solved = course.exerciseId ? exercisesSolved.includes(course.exerciseId) : false;
               return (
                 <ThemedView key={course.id} type="backgroundElement" style={styles.badgeRow}>
                   <ThemedText type="small">

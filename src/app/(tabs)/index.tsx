@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { courses } from '@/data/courses';
+import { allCourses } from '@/data/courses';
 import { useProgress } from '@/store/progress';
 
 const LEVEL_COLORS: Record<string, string> = {
@@ -30,7 +30,7 @@ export default function CoursesScreen() {
             des cours réalistes, des exercices jouables inspirés d’incidents réels.
           </ThemedText>
 
-          {courses.map((course) => {
+          {allCourses.map((course) => {
             const read = coursesRead.includes(course.id);
             return (
               <Link key={course.id} href={`/cours/${course.id}`} asChild>

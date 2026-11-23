@@ -14,8 +14,14 @@ courts ancrés dans des incidents réels, et des exercices jouables dans un term
 | Traversée de répertoires | `ex-path` — contourner un filtre `../`, lire un `.env` | Apache CVE-2021-42013 |
 | Mots de passe & fuites | `ex-hash` — cracker 4 hashes SHA-256, comprendre argon2id | LinkedIn 2012, rockyou.txt |
 | Phishing & ingénierie sociale | `ex-phishing` — trier 5 messages, indices après vote | Smishing colis, fraude au président |
+| Scan réseau | `ex-scan` — `arp-scan`, `nmap`, détection vsftpd 2.3.4 | Mirai 2016 |
+| Sniffing & MITM | `ex-sniff` — ARP spoofing, `tcpdump`, interception de credentials | Firesheep 2010 |
+| Wi-Fi | `ex-wifi` — `airodump-ng`, attaque Pixie Dust via WPS | KRACK 2017, Pixie Dust 2014 |
+| IDOR | `ex-idor` — accès à des commandes et PII d'autres utilisateurs | Snapchat 2013 |
+| JWT | `ex-jwt` — décoder un token, forge `alg: none` | CVE-2015-9235 |
+| Riposte (blue team) | quiz seul — détection, réponse, journalisation | SolarWinds 2020 |
 
-Chaque cours contient : explication du mécanisme, cas réel documenté, mesures de défense
+12 cours, 11 exercices. Chaque cours contient : explication du mécanisme, cas réel documenté, mesures de défense
 et un quiz de validation. Chaque exercice a des objectifs cochables, des indices et une
 mission résoluble hors ligne. La progression (cours, exercices, badges, niveau) est
 sauvegardée sur l'appareil via `AsyncStorage`.
@@ -43,7 +49,8 @@ src/
   app/cours/[id].tsx    # détail d'un cours + quiz
   app/exercice/[id].tsx # terminal d'exercice ou trieur de mails
   data/                 # contenu des cours, exercices, messages phishing
-  lib/engines/          # moteurs réalistes : sqli, cmdi, xss, path, hash
+  lib/engines/          # moteurs réalistes : sqli, cmdi, xss, path, hash,
+                        # netscan, sniff, wifi, idor, jwt
   store/progress.tsx    # progression persistée (AsyncStorage)
   components/           # UI partagée (terminal thème console, onglets natifs/web)
 ```
