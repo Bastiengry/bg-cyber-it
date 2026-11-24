@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConsoleTerminal } from '@/components/console-terminal';
 import { ThemedText } from '@/components/themed-text';
@@ -17,6 +18,7 @@ export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const exercise = getExercise(id ?? '');
   const { markExerciseSolved, exercisesSolved } = useProgress();
+  const insets = useSafeAreaInsets();
 
   const engineState = useRef<Record<string, unknown>>({});
   const [hitGoals, setHitGoals] = useState<string[]>([]);
@@ -55,7 +57,7 @@ export default function ExerciseScreen() {
   };
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <ThemedText type="smallBold" style={styles.headerTitle}>
           {exercise.emoji} {exercise.title}
@@ -122,6 +124,7 @@ function GoalsBar({ goals, hit }: { goals: { id: string; label: string }[]; hit:
 type PhishingVerdict = { messageId: string; correct: boolean };
 
 function PhishingBox({ onAllDone }: { onAllDone: () => void }) {
+  const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [verdicts, setVerdicts] = useState<PhishingVerdict[]>([]);
   const [feedback, setFeedback] = useState<PhishingMessage | null>(null);
@@ -169,7 +172,10 @@ function PhishingBox({ onAllDone }: { onAllDone: () => void }) {
   }
 
   return (
-    <ScrollView style={styles.phishingWrap} contentContainerStyle={styles.phishingContent} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.phishingWrap}
+      contentContainerStyle={[styles.phishingContent, { paddingBottom: insets.bottom + Spacing.three }]}
+      showsVerticalScrollIndicator={false}>
       <ThemedView type="backgroundElement" style={styles.mailCard}>
         <ThemedText type="small" themeColor="textSecondary">
           De : {message.from}
@@ -258,7 +264,7 @@ const styles = StyleSheet.create({
   goalDone: { color: OK, marginBottom: 2 },
   goalTodo: { opacity: 0.7, marginBottom: 2 },
   phishingWrap: { flex: 1 },
-  phishingContent: { padding: Spacing.three, maxWidth: MaxContentWidth, width: '100%', alignSelf: 'center', paddingBottom: Spacing.six },
+  phishingContent: { padding: Spacing.three, paddingTop: 0, maxWidth: MaxContentWidth, width: '100%', alignSelf: 'center' },
   mailCard: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.two },
   mailSubject: { fontSize: 16, lineHeight: 22 },
   mailLine: {},

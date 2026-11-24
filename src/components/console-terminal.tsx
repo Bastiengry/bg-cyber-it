@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -9,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
 import { ConsoleLine, ConsoleColor } from '@/lib/engines/types';
@@ -43,7 +45,18 @@ export function ConsoleTerminal({
 }: ConsoleTerminalProps) {
   const [lines, setLines] = useState<ConsoleLine[]>(banner);
   const [input, setInput] = useState('');
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const listRef = useRef<FlatList<ConsoleLine>>(null);
+  const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
@@ -62,7 +75,7 @@ export function ConsoleTerminal({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'web' ? undefined : 'padding'}
       style={styles.flex}>
       <FlatList
         ref={listRef}
@@ -79,10 +92,15 @@ export function ConsoleTerminal({
           </View>
         )}
       />
-      <View style={styles.inputRow}>
+      <View
+        style={[
+          styles.inputRow,
+          { paddingBottom: keyboardOpen ? Spacing.two + Spacing.one : insets.bottom + Spacing.two + Spacing.one },
+        ]}>
         <TextInput
           value={input}
           onChangeText={setInput}
+          autoFocus
           placeholder={placeholder}
           placeholderTextColor="#4d5560"
           style={styles.input}
@@ -116,7 +134,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     alignItems: 'center',
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    paddingTop: Spacing.two,
     gap: Spacing.two,
   },
   input: {
