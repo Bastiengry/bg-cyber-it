@@ -31,7 +31,7 @@ export const exercises: Exercise[] = [
     emoji: '🏦',
     level: 'Intermédiaire',
     brief:
-      "Le portail de LexiBank concatène vos champs dans sa requête SQL. Contournez l'authentification, puis extrayez la table clients.",
+      "Le portail de LexiBank concatène vos champs dans sa requête SQL (MySQL par défaut). Chaîne complète : contournement par tautologie → comptage des colonnes (ORDER BY / null) → énumération du catalogue → extraction de customers. Essayez aussi : db oracle, db postgres, db mssql, db sqlite. Touchez une commande tapée pour la réutiliser, ⧉ pour copier.",
     kind: 'terminal',
     engine: sqliEngine,
   },

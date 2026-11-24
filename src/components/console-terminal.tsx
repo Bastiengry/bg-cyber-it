@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
@@ -24,6 +25,13 @@ const COLORS: Record<ConsoleColor, string> = {
   accent: '#58a6ff',
   secret: '#d2a8ff',
 };
+
+function extractCommand(text: string): string | null {
+  const m = /^(\[[^\]]*\])?\s*(\$|[a-z]+>)\s/.exec(text);
+  if (!m) return null;
+  const cmd = text.slice(m[0].length);
+  return cmd.trim().length > 0 ? cmd : null;
+}
 
 type ConsoleTerminalProps = {
   banner: ConsoleLine[];
@@ -44,15 +52,21 @@ export function ConsoleTerminal({
 }: ConsoleTerminalProps) {
   const [lines, setLines] = useState<ConsoleLine[]>(banner);
   const [input, setInput] = useState('');
+  const [copied, setCopied] = useState(false);
   const listRef = useRef<FlatList<ConsoleLine>>(null);
   const insets = useSafeAreaInsets();
-  const inputBottom =
-    Math.max(insets.bottom, 16) + Spacing.two + Spacing.one;
+  const inputBottom = Math.max(insets.bottom, 16) + Spacing.two + Spacing.one;
 
   useEffect(() => {
     const timer = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
     return () => clearTimeout(timer);
   }, [lines]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const submit = () => {
     const trimmed = input.trim();
@@ -64,10 +78,22 @@ export function ConsoleTerminal({
     if (result.solved) onSolved?.();
   };
 
+  const reuse = (cmd: string) => {
+    setInput(cmd);
+  };
+
+  const copy = async (cmd: string) => {
+    try {
+      await Clipboard.setStringAsync(cmd);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <KeyboardAvoidingView
-      behavior="padding"
-      enabled={Platform.OS === 'ios'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.flex}>
       <FlatList
         ref={listRef}
@@ -76,14 +102,30 @@ export function ConsoleTerminal({
         style={styles.log}
         contentContainerStyle={styles.logContent}
         keyboardShouldPersistTaps="handled"
-        renderItem={({ item }) => (
-          <View style={styles.line}>
-            <Text style={[styles.lineText, { color: COLORS[item.color ?? 'text'] }]}>
-              {item.text}
-            </Text>
-          </View>
-        )}
+        renderItem={({ item }) => {
+          const cmd = extractCommand(item.text);
+          return (
+            <View style={styles.line}>
+              <View style={styles.lineRow}>
+                <Text
+                  style={[styles.lineText, { color: COLORS[item.color ?? 'text'] }, styles.flexText]}
+                  onPress={cmd ? () => reuse(cmd) : undefined}>
+                  {item.text}
+                </Text>
+                {cmd ? (
+                  <Pressable
+                    onPress={() => copy(cmd)}
+                    hitSlop={8}
+                    style={({ pressed }) => [styles.copyBtn, pressed && { opacity: 0.6 }]}>
+                    <Text style={styles.copyIcon}>⧉</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+          );
+        }}
       />
+      {copied ? <Text style={styles.copiedNote}>✓ commande copiée dans le presse-papiers</Text> : null}
       <View style={[styles.inputRow, { paddingBottom: inputBottom }]}>
         <TextInput
           value={input}
@@ -114,7 +156,21 @@ const styles = StyleSheet.create({
   log: { flex: 1, backgroundColor: '#0d1117' },
   logContent: { padding: Spacing.three, paddingBottom: Spacing.four },
   line: { marginBottom: Spacing.half },
+  lineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  flexText: { flex: 1, flexShrink: 1 },
   lineText: { fontFamily: 'monospace', fontSize: 13, lineHeight: 19 },
+  copyBtn: { paddingHorizontal: 6, paddingVertical: 2 },
+  copyIcon: { color: '#58a6ff', fontSize: 14 },
+  copiedNote: {
+    color: '#56d364',
+    fontFamily: 'monospace',
+    fontSize: 12,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 2,
+  },
   inputRow: {
     flexDirection: 'row',
     backgroundColor: '#161b22',
