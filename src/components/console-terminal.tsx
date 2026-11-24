@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
-  Keyboard,
   Pressable,
   StyleSheet,
   Text,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
@@ -44,18 +44,10 @@ export function ConsoleTerminal({
 }: ConsoleTerminalProps) {
   const [lines, setLines] = useState<ConsoleLine[]>(banner);
   const [input, setInput] = useState('');
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const listRef = useRef<FlatList<ConsoleLine>>(null);
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
+  const headerHeight = useHeaderHeight();
+  const inputBottom = Math.max(insets.bottom, 16) + Spacing.two + Spacing.one;
 
   useEffect(() => {
     const timer = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
@@ -73,7 +65,10 @@ export function ConsoleTerminal({
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+      style={styles.flex}>
       <FlatList
         ref={listRef}
         data={lines}
@@ -89,11 +84,7 @@ export function ConsoleTerminal({
           </View>
         )}
       />
-      <View
-        style={[
-          styles.inputRow,
-          { paddingBottom: keyboardOpen ? Spacing.two + Spacing.one : insets.bottom + Spacing.two + Spacing.one },
-        ]}>
+      <View style={[styles.inputRow, { paddingBottom: inputBottom }]}>
         <TextInput
           value={input}
           onChangeText={setInput}
