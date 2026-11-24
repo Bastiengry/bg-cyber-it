@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CheatSheet } from '@/components/cheat-sheet';
 import { ConsoleTerminal } from '@/components/console-terminal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -82,6 +83,9 @@ export default function ExerciseScreen() {
 
       {exercise.kind === 'terminal' ? (
         <View style={styles.terminalWrap}>
+          {exercise.cheatsheet ? (
+            <CheatSheet groups={exercise.cheatsheet} title="Commandes exactes par SGBD" />
+          ) : null}
           <GoalsBar
             goals={exercise.engine!.goals}
             hit={hitGoals}
