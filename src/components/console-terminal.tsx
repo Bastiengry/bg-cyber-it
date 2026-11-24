@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
-  Keyboard,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   StyleSheet,
@@ -44,21 +44,10 @@ export function ConsoleTerminal({
 }: ConsoleTerminalProps) {
   const [lines, setLines] = useState<ConsoleLine[]>(banner);
   const [input, setInput] = useState('');
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const listRef = useRef<FlatList<ConsoleLine>>(null);
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const show = Keyboard.addListener(showEvent, (e) => {
-      setKeyboardHeight(e?.endCoordinates?.height ?? 0);
-    });
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
+  const inputBottom =
+    Math.max(insets.bottom, 16) + Spacing.two + Spacing.one;
 
   useEffect(() => {
     const timer = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
@@ -76,7 +65,10 @@ export function ConsoleTerminal({
   };
 
   return (
-    <View style={[styles.flex, { paddingBottom: keyboardHeight }]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      enabled={Platform.OS === 'ios'}
+      style={styles.flex}>
       <FlatList
         ref={listRef}
         data={lines}
@@ -92,11 +84,7 @@ export function ConsoleTerminal({
           </View>
         )}
       />
-      <View
-        style={[
-          styles.inputRow,
-          { paddingBottom: keyboardHeight > 0 ? Spacing.two + Spacing.one : Math.max(insets.bottom, 16) + Spacing.two + Spacing.one },
-        ]}>
+      <View style={[styles.inputRow, { paddingBottom: inputBottom }]}>
         <TextInput
           value={input}
           onChangeText={setInput}
@@ -117,7 +105,7 @@ export function ConsoleTerminal({
           <Text style={styles.sendText}>Envoyer</Text>
         </Pressable>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
