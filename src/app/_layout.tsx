@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 
@@ -13,6 +14,7 @@ export default function RootLayout() {
 
   return (
     <ProgressProvider>
+      <KeyboardProvider>
       <ThemeProvider
         value={
           isDark
@@ -26,6 +28,7 @@ export default function RootLayout() {
           <Stack.Screen name="exercice/[id]" options={{ title: 'Exercice' }} />
         </Stack>
       </ThemeProvider>
+      </KeyboardProvider>
     </ProgressProvider>
   );
 }

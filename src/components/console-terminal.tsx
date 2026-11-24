@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
@@ -74,9 +73,7 @@ export function ConsoleTerminal({
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'web' ? undefined : 'padding'}
-      style={styles.flex}>
+    <KeyboardAvoidingView behavior="padding" style={styles.flex}>
       <FlatList
         ref={listRef}
         data={lines}
