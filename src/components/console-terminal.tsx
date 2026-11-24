@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
@@ -44,10 +44,21 @@ export function ConsoleTerminal({
 }: ConsoleTerminalProps) {
   const [lines, setLines] = useState<ConsoleLine[]>(banner);
   const [input, setInput] = useState('');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const listRef = useRef<FlatList<ConsoleLine>>(null);
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const inputBottom = Math.max(insets.bottom, 16) + Spacing.two + Spacing.one;
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const show = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e?.endCoordinates?.height ?? 0);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
@@ -65,10 +76,7 @@ export function ConsoleTerminal({
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior="padding"
-      keyboardVerticalOffset={headerHeight}
-      style={styles.flex}>
+    <View style={[styles.flex, { paddingBottom: keyboardHeight }]}>
       <FlatList
         ref={listRef}
         data={lines}
@@ -84,7 +92,11 @@ export function ConsoleTerminal({
           </View>
         )}
       />
-      <View style={[styles.inputRow, { paddingBottom: inputBottom }]}>
+      <View
+        style={[
+          styles.inputRow,
+          { paddingBottom: keyboardHeight > 0 ? Spacing.two + Spacing.one : Math.max(insets.bottom, 16) + Spacing.two + Spacing.one },
+        ]}>
         <TextInput
           value={input}
           onChangeText={setInput}
@@ -105,7 +117,7 @@ export function ConsoleTerminal({
           <Text style={styles.sendText}>Envoyer</Text>
         </Pressable>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
