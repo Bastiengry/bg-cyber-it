@@ -2,6 +2,7 @@ import { Link, Stack } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ExportRow } from '@/components/export-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -29,6 +30,8 @@ export default function CoursesScreen() {
             Entraînez-vous aux failles web qui ont marqué l’histoire :
             des cours réalistes, des exercices jouables inspirés d’incidents réels.
           </ThemedText>
+
+          <ExportRow courses={allCourses} variant="collection" />
 
           {allCourses.map((course) => {
             const read = coursesRead.includes(course.id);

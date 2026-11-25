@@ -16,7 +16,7 @@ function slug(s: string): string {
     .toLowerCase();
 }
 
-function bodyHtml(course: Course): string {
+function bodyHtml(course: Course, withFooter = true): string {
   const sections = course.sections
     .map(
       (s) =>
@@ -51,9 +51,48 @@ function bodyHtml(course: Course): string {
     <ul class="defenses">${course.defenses.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
     <h2>&#129504; Quiz (avec corrigé)</h2>
     ${quiz}
-    <p class="footer">BG Cyber IT — document généré depuis le cours « ${esc(course.title)} ». Entraînement pédagogique uniquement : ne jamais exécuter ces techniques hors environnement autorisé.</p>
+    ${
+      withFooter
+        ? `<p class="footer">BG Cyber IT — document généré depuis le cours « ${esc(course.title)} ». Entraînement pédagogique uniquement : ne jamais exécuter ces techniques hors environnement autorisé.</p>`
+        : ''
+    }
   `;
 }
+
+function coverHtml(courses: Course[]): string {
+  return `
+    <div class="cover">
+      <h1 class="coverTitle">BG Cyber IT</h1>
+      <p class="coverSub">Recueil complet des cours — ${courses.length} modules</p>
+      <p class="meta">Généré le ${new Date().toLocaleDateString('fr-FR')}</p>
+    </div>
+    <div class="toc">
+      <h2>Sommaire</h2>
+      <ol>${courses.map((c) => `<li>${esc(c.emoji)} ${esc(c.title)} — ${esc(c.level)} (${esc(c.duration)})</li>`).join('')}</ol>
+    </div>
+  `;
+}
+
+function collectionBodyHtml(courses: Course[]): string {
+  const chapters = courses
+    .map((c, i) => `<div class="chapter${i === 0 ? '' : ' newpage'}">${bodyHtml(c, false)}</div>`)
+    .join('');
+  return (
+    coverHtml(courses) +
+    chapters +
+    `<p class="footer">BG Cyber IT — recueil complet (${courses.length} cours). Entraînement pédagogique uniquement : ne jamais exécuter ces techniques hors environnement autorisé.</p>`
+  );
+}
+
+const COLLECTION_CSS = `
+  .cover { text-align: center; margin: 280px 0 48px; page-break-after: always; }
+  .coverTitle { font-size: 34px; border: none; margin-bottom: 8px; }
+  .coverSub { font-size: 16px; color: #3a3a3c; margin: 0 0 6px; }
+  .cover .meta { margin: 0; }
+  .toc { page-break-after: always; }
+  .toc li { margin: 4px 0; }
+  .chapter.newpage { page-break-before: always; }
+`;
 
 const PDF_CSS = `
   body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif; color: #1c1c1e; font-size: 13px; line-height: 1.55; margin: 24px 20px; }
@@ -114,6 +153,22 @@ export async function exportCoursePdf(course: Course): Promise<string> {
   return dest.uri;
 }
 
+export async function exportAllCoursesPdf(courses: Course[]): Promise<string> {
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8" /><style>${PDF_CSS}${COLLECTION_CSS}</style></head><body>${collectionBodyHtml(courses)}</body></html>`;
+  const printed = await Print.printToFileAsync({ html });
+  const dest = new File(Paths.cache, 'bg-cyber-it-recueil-complet.pdf');
+  if (dest.exists) dest.delete();
+  new File(printed.uri).move(dest);
+  if (await Sharing.isAvailableAsync()) {
+    await Sharing.shareAsync(dest.uri, {
+      mimeType: 'application/pdf',
+      dialogTitle: 'Exporter le recueil complet en PDF',
+      UTI: 'com.adobe.pdf',
+    });
+  }
+  return dest.uri;
+}
+
 export async function exportCourseWord(course: Course): Promise<string> {
   const doc = `${WORD_HEAD}${WORD_CSS}</head><body>${bodyHtml(course)}</body></html>`;
   const dest = new File(Paths.cache, `${baseName(course)}.doc`);
@@ -124,6 +179,22 @@ export async function exportCourseWord(course: Course): Promise<string> {
     await Sharing.shareAsync(dest.uri, {
       mimeType: 'application/msword',
       dialogTitle: `Exporter « ${course.title} » en Word`,
+      UTI: 'com.microsoft.word.doc',
+    });
+  }
+  return dest.uri;
+}
+
+export async function exportAllCoursesWord(courses: Course[]): Promise<string> {
+  const doc = `${WORD_HEAD}${WORD_CSS}<style>.cover { text-align: center; margin: 120px 0 48px; } .coverTitle { font-size: 28pt; } .coverSub { font-size: 14pt; color: #3a3a3c; } .toc { page-break-after: always; } .chapter.newpage { page-break-before: always; }</style></head><body>${collectionBodyHtml(courses)}</body></html>`;
+  const dest = new File(Paths.cache, 'bg-cyber-it-recueil-complet.doc');
+  if (dest.exists) dest.delete();
+  dest.create();
+  await dest.write(doc);
+  if (await Sharing.isAvailableAsync()) {
+    await Sharing.shareAsync(dest.uri, {
+      mimeType: 'application/msword',
+      dialogTitle: 'Exporter le recueil complet en Word',
       UTI: 'com.microsoft.word.doc',
     });
   }

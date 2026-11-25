@@ -1,7 +1,7 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { exportCoursePdf, exportCourseWord } from '@/lib/export-course';
+import { ExportRow } from '@/components/export-row';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -21,23 +21,6 @@ export default function CourseScreen() {
   const { coursesRead, markCourseRead } = useProgress();
 
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [exporting, setExporting] = useState<'pdf' | 'word' | null>(null);
-
-  const doExport = async (kind: 'pdf' | 'word') => {
-    if (!course || exporting) return;
-    setExporting(kind);
-    try {
-      if (kind === 'pdf') await exportCoursePdf(course);
-      else await exportCourseWord(course);
-    } catch {
-      Alert.alert(
-        'Export impossible',
-        'Le document n\u2019a pas pu être généré. Réessayez, ou vérifiez qu\u2019une application peut ouvrir les documents sur cet appareil.',
-      );
-    } finally {
-      setExporting(null);
-    }
-  };
 
   if (!course) {
     return (
@@ -67,24 +50,7 @@ export default function CourseScreen() {
           {course.level} · {course.duration}
         </ThemedText>
 
-        {Platform.OS !== 'web' ? (
-          <View style={styles.exportRow}>
-            <Pressable
-              style={[styles.exportButton, styles.exportPdf, exporting === 'pdf' && { opacity: 0.6 }]}
-              onPress={() => doExport('pdf')}>
-              <ThemedText type="smallBold" style={styles.exportText}>
-                {exporting === 'pdf' ? '… génération' : '⤓ Fiche PDF'}
-              </ThemedText>
-            </Pressable>
-            <Pressable
-              style={[styles.exportButton, styles.exportWord, exporting === 'word' && { opacity: 0.6 }]}
-              onPress={() => doExport('word')}>
-              <ThemedText type="smallBold" style={styles.exportText}>
-                {exporting === 'word' ? '… génération' : 'Word (.doc)'}
-              </ThemedText>
-            </Pressable>
-          </View>
-        ) : null}
+        <ExportRow courses={[course]} variant="single" />
 
         {course.sections.map((section) => (
           <ThemedView key={section.title} style={styles.section}>
@@ -205,18 +171,6 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.three, paddingBottom: Spacing.six, maxWidth: MaxContentWidth, width: '100%', alignSelf: 'center' },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   meta: { marginTop: Spacing.one / 2, marginBottom: Spacing.three },
-  exportRow: { flexDirection: 'row', gap: Spacing.three, marginBottom: Spacing.two },
-  exportButton: {
-    flex: 1,
-    maxWidth: 220,
-    borderRadius: Spacing.three,
-    alignItems: 'center',
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-  },
-  exportPdf: { backgroundColor: '#58a6ff' },
-  exportWord: { backgroundColor: '#2ea043' },
-  exportText: { color: '#04121f' },
   section: { marginTop: Spacing.three, gap: Spacing.two },
   sectionTitle: { fontSize: 18, lineHeight: 24, marginBottom: Spacing.one },
   paragraph: { marginBottom: Spacing.two },
