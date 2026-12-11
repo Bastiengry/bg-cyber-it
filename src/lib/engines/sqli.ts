@@ -90,7 +90,7 @@ const HELP = (db: Dialect): ConsoleLine[] => {
     { text: `SGBD actuel : ${DIALECT_LABELS[db]}. Concaténation : ${t.concat}`, color: 'muted' },
     { text: `Commentaires : ${t.comments}`, color: 'muted' },
     { text: `Catalogue : ${t.catalog}`, color: 'muted' },
-    { text: `Sonde colonnes : dump x order by 4' --   |   dump x' union select null, null, null -- `, color: 'muted' },
+    { text: `Sonde colonnes : dump x' order by 4 --   |   dump x' union select null, null, null -- `, color: 'muted' },
     { text: `Extraction : dump x' union select username, email, password from customers -- `, color: 'muted' },
   ];
 };
@@ -234,7 +234,7 @@ export const sqliEngine: TerminalEngine = {
           lines.push({ text: '-> 1 ligne récupérée (condition WHERE toujours vraie).', color: 'ok' });
           lines.push({ text: '-> Session ouverte en tant que : c.moreau (ID 7)', color: 'ok' });
           lines.push({ text: 'CONTOURNEMENT RÉUSSI — aucun mot de passe vérifié.', color: 'ok' });
-          lines.push({ text: "Objectif suivant : compter les colonnes — dump x order by 4' --", color: 'accent' });
+          lines.push({ text: "Objectif suivant : compter les colonnes — dump x' order by 4 --", color: 'accent' });
           return { lines, goalsDone, solved };
         }
 
@@ -291,7 +291,7 @@ export const sqliEngine: TerminalEngine = {
 
         if (exprs.length !== 3) {
           lines.push({ text: `-> Erreur : les SELECT de part et d'autre du UNION doivent avoir le même nombre de colonnes (3 attendues, ${exprs.length} fournies).`, color: 'error' });
-          lines.push({ text: '-> Utilisez ORDER BY n (ou des null) pour compter : dump x order by 4\' --', color: 'warn' });
+          lines.push({ text: '-> Utilisez ORDER BY n (ou des null) pour compter : dump x\' order by 4 --', color: 'warn' });
           return { lines, goalsDone, solved };
         }
 
@@ -335,6 +335,11 @@ export const sqliEngine: TerminalEngine = {
         }
 
         const flatNull = exprs.every((e) => e.toLowerCase() === 'null');
+        if (db === 'oracle' && union.fromTable === null) {
+          lines.push({ text: '-> Erreur Oracle 19c : ORA-00923 FROM keyword not found — un SELECT sans table exige FROM dual.', color: 'error' });
+          lines.push({ text: "-> Sous Oracle : dump x' union select null, null, null from dual -- ", color: 'warn' });
+          return { lines, goalsDone, solved };
+        }
         if (flatNull && union.fromTable === null) {
           goalsDone.push('sqli-probe');
           lines.push({ text: '-> 2 lignes retournées :', color: 'ok' });
@@ -357,11 +362,7 @@ export const sqliEngine: TerminalEngine = {
           lines.push({ text: `-> Erreur ${DIALECT_LABELS[db]} : ${t.unknownTable.replace('X', tableGuess)}`, color: 'error' });
           lines.push({ text: `-> Énumérez d'abord le catalogue : ${t.enumExample}`, color: 'warn' });
         } else {
-          if (db === 'oracle') {
-            lines.push({ text: '-> Erreur Oracle 19c : ORA-00923 FROM keyword not found — un SELECT sans table exige FROM dual.', color: 'error' });
-          } else {
-            lines.push({ text: `-> Erreur : colonnes inconnues dans l'UNION (${flat}).`, color: 'error' });
-          }
+          lines.push({ text: `-> Erreur : colonnes inconnues dans l'UNION (${flat}).`, color: 'error' });
           lines.push({ text: '-> Utilisez des null : dump x\' union select null, null, null -- ', color: 'warn' });
         }
         return { lines, goalsDone, solved };

@@ -1,4 +1,4 @@
-import { ConsoleLine, EngineState, StepResult, TerminalEngine } from './types';
+import { ConsoleLine, StepResult, TerminalEngine } from './types';
 
 const FILES: string[] = ['app.py', 'monitor.cfg', 'data/', 'flag.txt'];
 
@@ -75,7 +75,7 @@ export const cmdiEngine: TerminalEngine = {
     { id: 'cmdi-flag', label: 'Lire le contenu de flag.txt' },
   ],
   placeholder: 'ping 8.8.8.8; whoami',
-  run(input: string, state: EngineState): StepResult {
+  run(input: string): StepResult {
     const raw = input.trim();
     const lines: ConsoleLine[] = [];
     const goalsDone: string[] = [];
@@ -90,7 +90,7 @@ export const cmdiEngine: TerminalEngine = {
 
     if (raw.startsWith('ping ')) {
       const host = raw.slice(5).trim();
-      const hasSeparatorMatch = /([;|&`]|\$\()/.exec(host);
+      const hasSeparatorMatch = /(&&|\|\||\$\(|[;|&`])/.exec(host);
 
       if (!hasSeparatorMatch) {
         lines.push(...simulate(host, ''));
@@ -98,11 +98,14 @@ export const cmdiEngine: TerminalEngine = {
         return { lines };
       }
 
-      const sep = host[hasSeparatorMatch.index];
+      const sep = hasSeparatorMatch[1];
       const sepPos = hasSeparatorMatch.index;
-      const firstPart = host.slice(0, sepPos);
-      let secondPart = host.slice(sepPos + 1);
-      if (secondPart.startsWith('(')) secondPart = secondPart.slice(1);
+      const firstPart = host.slice(0, sepPos).trim();
+      let secondPart = host.slice(sepPos + sep.length);
+      // $(cmd) et `cmd` : on retire le délimiteur fermant
+      if (sep === '$(') secondPart = secondPart.replace(/\)\s*$/, '');
+      if (sep === '`') secondPart = secondPart.replace(/`\s*$/, '');
+      secondPart = secondPart.trim();
 
       lines.push(...simulate(firstPart, secondPart));
 
@@ -121,7 +124,6 @@ export const cmdiEngine: TerminalEngine = {
       } else {
         lines.push({ text: 'Objectif suivant : lire flag.txt présent dans le dossier courant.', color: 'accent' });
       }
-      if (typeof state.visits === 'number') state.visits = (state.visits as number) + 1;
       return { lines, goalsDone, solved };
     }
 

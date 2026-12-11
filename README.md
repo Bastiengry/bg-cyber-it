@@ -20,8 +20,9 @@ courts ancrés dans des incidents réels, et des exercices jouables dans un term
 | IDOR | `ex-idor` — accès à des commandes et PII d'autres utilisateurs | Snapchat 2013 |
 | JWT | `ex-jwt` — décoder un token, forge `alg: none` | CVE-2015-9235 |
 | Riposte (blue team) | quiz seul — détection, réponse, journalisation | SolarWinds 2020 |
+| Cyber Resilience Act (CRA) | quiz seul — obligations, SBOM, signalement 24 h/72 h, calendrier | Log4Shell 2021 |
 
-12 cours, 11 exercices. Chaque cours contient : explication du mécanisme, cas réel documenté, mesures de défense
+13 cours, 11 exercices. Chaque cours contient : explication du mécanisme, cas réel documenté, mesures de défense
 et un quiz de validation. Chaque exercice a des objectifs cochables, des indices et une
 mission résoluble hors ligne. La progression (cours, exercices, badges, niveau) est
 sauvegardée sur l'appareil via `AsyncStorage`.

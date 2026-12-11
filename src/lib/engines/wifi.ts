@@ -50,7 +50,7 @@ export const wifiEngine: TerminalEngine = {
     }
 
     if (raw.startsWith('reaver')) {
-      const net = NETWORKS.find((n) => raw.includes(n.bssid));
+      const net = NETWORKS.find((n) => raw.toUpperCase().includes(n.bssid));
       if (!net) {
         lines.push({ text: 'reaver : BSSID inconnu, lancez d\'abord airodump-ng', color: 'error' });
         return { lines };
@@ -63,7 +63,7 @@ export const wifiEngine: TerminalEngine = {
       solved = true;
       lines.push({ text: `[+] Attente du message M1/M3…`, color: 'text' });
       lines.push({ text: `[+] Extraction des secrets E-S1/E-S2…`, color: 'text' });
-      lines.push({ text: `[+] PIN WPS : ${net.wps.replace('OUI (', '').replace(')', '')}`, color: 'ok' });
+      lines.push({ text: `[+] PIN WPS : ${net.wps.match(/\d{8}/)?.[0] ?? '?'}`, color: 'ok' });
       lines.push({ text: `[+] Passphrase WPA : "TruiteCassis33"`, color: 'secret' });
       lines.push({ text: 'CLÉ WIFI EXTRAITE EN SECONDES — pas de bruteforce nécessaire.', color: 'ok' });
       lines.push({ text: 'Débriefing : désactivez WPS ; mettez à jour le firmware (Pixie Dust =', color: 'accent' });

@@ -98,8 +98,8 @@ export const hashEngine: TerminalEngine = {
       goalsDone.push('hash-first');
       const weakCount = ACCOUNTS.filter((x) => !x.strong && cracked[x.user]).length;
       if (weakCount >= 3) goalsDone.push('hash-three');
-      solved = Object.keys(cracked).length >= 3 && adminTries >= 2;
-      lines.push({ text: `Comptes crackés : ${Object.keys(cracked).length}/3 faibles`, color: 'muted' });
+      solved = weakCount >= 3 && adminTries >= 2;
+      lines.push({ text: `Comptes crackés : ${weakCount}/3 faibles`, color: 'muted' });
       if (weakCount >= 3) {
         lines.push({ text: "Tous les comptes faibles tombés. Essayez d'attaquer 'admin'.", color: 'accent' });
       }

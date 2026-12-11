@@ -1,4 +1,4 @@
-import { ConsoleLine, StepResult, TerminalEngine } from './types';
+import { ConsoleLine, EngineState, StepResult, TerminalEngine } from './types';
 
 const HELP: ConsoleLine[] = [
   { text: 'Commandes :', color: 'muted' },
@@ -23,7 +23,7 @@ export const sniffEngine: TerminalEngine = {
     { id: 'sniff-creds', label: 'Capturer un identifiant en clair (tcpdump)' },
   ],
   placeholder: 'arp -a',
-  run(input: string): StepResult {
+  run(input: string, state: EngineState): StepResult {
     const raw = input.trim();
     const lines: ConsoleLine[] = [];
     const goalsDone: string[] = [];
@@ -51,6 +51,7 @@ export const sniffEngine: TerminalEngine = {
         lines.push({ text: 'arpspoof : cible inconnue (essayez 10.0.0.15)', color: 'error' });
         return { lines };
       }
+      state.mitm = true;
       goalsDone.push('sniff-mitm');
       lines.push({ text: 'arpspoof en cours : envoi de réponses ARP forgées…', color: 'ok' });
       lines.push({ text: '  -> à 10.0.0.15 : "passerelle (10.0.0.1) est à 9a:1e:6b:44:33:f2"', color: 'text' });
@@ -61,9 +62,13 @@ export const sniffEngine: TerminalEngine = {
     }
 
     if (raw.startsWith('tcpdump') || raw.startsWith('capture')) {
-      const mitmAlready = /port\s+80/.test(raw);
-      if (!mitmAlready) {
+      if (!/port\s+80/.test(raw)) {
         lines.push({ text: 'tcpdump écoute… (aucun filtre : tout le bruit du réseau)', color: 'muted' });
+        return { lines };
+      }
+      if (!state.mitm) {
+        lines.push({ text: 'tcpdump écoute le port 80… uniquement votre propre trafic.', color: 'muted' });
+        lines.push({ text: "-> Le trafic de la victime ne passe pas par votre carte : faites d'abord arpspoof -t 10.0.0.15", color: 'warn' });
         return { lines };
       }
       goalsDone.push('sniff-creds');

@@ -3,19 +3,22 @@ import { ConsoleLine, StepResult, TerminalEngine } from './types';
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-function b64ToString(input: string): string {
+export function b64ToString(input: string): string {
   const clean = input.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
-  let out = '';
-  for (let i = 0; i < padded.length; i += 4) {
-    const n =
-      (B64.indexOf(padded[i]) << 18) |
-      (B64.indexOf(padded[i + 1]) << 12) |
-      (B64.indexOf(padded[i + 2]) << 6) |
-      B64.indexOf(padded[i + 3]);
-    out += String.fromCharCode((n >> 16) & 255, (n >> 8) & 255, n & 255);
+  const bytes: number[] = [];
+  let buffer = 0;
+  let bits = 0;
+  for (const ch of clean) {
+    const v = B64.indexOf(ch);
+    if (v === -1) continue; // ignore le padding '=' et tout caractère hors alphabet
+    buffer = (buffer << 6) | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((buffer >> bits) & 255);
+    }
   }
-  return out;
+  return bytes.map((b) => String.fromCharCode(b)).join('');
 }
 
 const HELP: ConsoleLine[] = [
@@ -33,7 +36,7 @@ export const jwtEngine: TerminalEngine = {
   banner: [
     { text: '=== intranet-api — jeton de session délivré ===', color: 'accent' },
     { text: `access_token = ${TOKEN}`, color: 'secret' },
-    { text: "Contexte réel : en 2015, de nombreuses librairies JWT acceptaient", color: 'muted' },
+    { text: "Contexte réel : en 2015, de nombreuses librairies JWT", color: 'muted' },
     { text: "acceptaient l'algorithme « none » (CVE-2015-9235 côté Auth0) : un", color: 'muted' },
     { text: 'attaquant qui retire la signature devient qui il veut.', color: 'muted' },
     { text: "Tapez 'help' pour les commandes.", color: 'muted' },
@@ -56,7 +59,7 @@ export const jwtEngine: TerminalEngine = {
     lines.push({ text: `$ ${raw}`, color: 'user' });
 
     if (raw.startsWith('decode')) {
-      const token = raw.split(/\s+/)[-1] || TOKEN;
+      const token = raw.split(/\s+/)[1] || TOKEN;
       const parts = token.split('.');
       if (parts.length !== 3) {
         lines.push({ text: 'decode : jeton mal formé (3 segments attendus)', color: 'error' });

@@ -3,15 +3,15 @@ import { ConsoleLine, StepResult, TerminalEngine } from './types';
 const DOC_ROOT = '/var/www/rh/docs';
 
 const FILES: Record<string, ConsoleLine[]> = {
-  'rapport_entretien_2024.pdf': [
+  [`${DOC_ROOT}/rapport_entretien_2024.pdf`]: [
     { text: '%PDF-1.4 — Entretiens annuels 2024 (contenu chiffré pour la démo)', color: 'text' },
   ],
-  'organigramme.txt': [
+  [`${DOC_ROOT}/organigramme.txt`]: [
     { text: 'DRH : C. Lambert', color: 'text' },
     { text: 'Resp. paie: S. Diallo', color: 'text' },
     { text: 'Support: helpdesk@rh-entreprise.example', color: 'text' },
   ],
-  'politique_teletravail.md': [
+  [`${DOC_ROOT}/politique_teletravail.md`]: [
     { text: '# Politique télétravail', color: 'text' },
     { text: '2 jours sur site minimum par semaine…', color: 'text' },
   ],
@@ -31,6 +31,7 @@ const FILES: Record<string, ConsoleLine[]> = {
 
 function decode(p: string): string {
   return p
+    .replace(/%2e/gi, '.')
     .replace(/%2f/gi, '/')
     .replace(/%5c/gi, '\\')
     .replace(/\\+/g, '/');

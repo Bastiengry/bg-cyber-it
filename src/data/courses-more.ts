@@ -426,6 +426,128 @@ export const moreCourses: Course[] = [
     ],
     exerciseId: undefined,
   },
+  {
+    id: 'cyber-resilience-act',
+    title: 'Cyber Resilience Act (CRA)',
+    emoji: '🇪🇺',
+    level: 'Intermédiaire',
+    duration: '10 min',
+    summary:
+      'Le règlement européen qui rend la sécurité obligatoire pour tout produit numérique vendu dans l’UE : conception sécurisée, gestion des vulnérabilités, signalement sous 24 h.',
+    sections: [
+      {
+        title: '1. Ce que c’est',
+        body: [
+          'Le Cyber Resilience Act est le règlement (UE) 2024/2847. Publié au Journal officiel le 20 novembre 2024, il est entré en vigueur le 10 décembre 2024. Comme c’est un règlement et non une directive, il s’applique directement dans tous les États membres, sans loi de transposition.',
+          'Il vise les « produits comportant des éléments numériques » : logiciels et matériels connectés, du routeur domestique à l’application mobile en passant par le firmware d’une caméra, dès qu’ils sont mis sur le marché européen.',
+          'Le marquage CE atteste désormais aussi de la cybersécurité : un produit non conforme peut être retiré du marché.',
+        ],
+      },
+      {
+        title: '2. Le calendrier',
+        body: [
+          '11 juin 2026 : début des règles sur les organismes d’évaluation de la conformité.',
+          '11 septembre 2026 : obligation de signaler les vulnérabilités activement exploitées et les incidents graves. Elle s’applique déjà, y compris aux produits mis sur le marché avant cette date.',
+          '11 décembre 2027 : application complète, avec les exigences essentielles, l’évaluation de conformité et le marquage CE.',
+        ],
+      },
+      {
+        title: '3. Qui est concerné, qui ne l’est pas',
+        body: [
+          'Les fabricants portent l’essentiel des obligations. Importateurs et distributeurs doivent vérifier que le produit porte le marquage CE et que sa documentation est complète.',
+          'Sont exclus les secteurs déjà couverts par leur propre réglementation : dispositifs médicaux, véhicules, aviation, équipements marins, ainsi que les produits développés exclusivement pour la défense ou la sécurité nationale.',
+          'Le logiciel libre développé hors de toute activité commerciale n’est pas visé. Les fondations qui soutiennent durablement des projets open source utilisés commercialement (« stewards ») ont un régime allégé : politique de cybersécurité et coopération avec les autorités.',
+          'Le SaaS pur relève plutôt de NIS2. Le CRA ne couvre un traitement à distance que s’il est indispensable au fonctionnement du produit, par exemple le cloud d’une caméra connectée.',
+        ],
+      },
+      {
+        title: '4. Les exigences essentielles (annexe I)',
+        body: [
+          'Sécurité dès la conception : aucune vulnérabilité exploitable connue au moment de la mise sur le marché, configuration sécurisée par défaut, réduction de la surface d’attaque.',
+          'Protection contre les accès non autorisés (authentification, gestion des identités), confidentialité et intégrité des données, minimisation des données, journalisation des événements de sécurité.',
+          'Mises à jour de sécurité gratuites pendant toute la période de support, qui dure en principe au moins 5 ans (moins si la durée d’utilisation prévue du produit est plus courte). Quand c’est possible, elles doivent être distribuées séparément des évolutions fonctionnelles.',
+          'Gestion des vulnérabilités : SBOM (inventaire des composants, au moins les dépendances de premier niveau, dans un format lisible par machine), politique de divulgation coordonnée et point de contact pour les signalements.',
+        ],
+        code: '# Générer un SBOM CycloneDX d’un projet npm\nnpx @cyclonedx/cyclonedx-npm --output-file sbom.json',
+      },
+      {
+        title: '5. Signaler : 24 h, 72 h, puis rapport final',
+        body: [
+          'Vulnérabilité activement exploitée : alerte précoce sous 24 h, notification détaillée sous 72 h, rapport final au plus tard 14 jours après la mise à disposition d’un correctif.',
+          'Incident grave affectant la sécurité du produit : alerte sous 24 h, notification sous 72 h, rapport final sous un mois.',
+          'Les signalements passent par la plateforme unique gérée par l’ENISA et vont au CSIRT coordinateur du pays (en France, l’ANSSI via le CERT-FR). Le fabricant doit aussi informer les utilisateurs touchés et leur indiquer les mesures à prendre.',
+        ],
+      },
+      {
+        title: '6. Classes de produits et sanctions',
+        body: [
+          'Par défaut (la grande majorité des produits), le fabricant réalise lui-même l’évaluation de conformité.',
+          'Les produits « importants » de classe I (navigateurs, gestionnaires de mots de passe, VPN, systèmes d’exploitation, routeurs…) doivent appliquer une norme harmonisée, sinon passer par un tiers. Ceux de classe II (hyperviseurs, pare-feu, IDS/IPS…) doivent toujours passer par un tiers. Les produits « critiques » (cartes à puce, passerelles de compteurs intelligents…) pourront être soumis à une certification européenne.',
+          'Les amendes vont jusqu’à 15 M€ ou 2,5 % du chiffre d’affaires mondial pour le non-respect des exigences essentielles, 10 M€ ou 2 % pour les autres obligations, et 5 M€ ou 1 % pour des informations inexactes fournies aux autorités.',
+        ],
+      },
+    ],
+    realCase: {
+      title: 'Log4Shell (CVE-2021-44228), la faille qui a motivé le SBOM',
+      year: '2021',
+      impact: 'Une exécution de code à distance notée CVSS 10 dans Log4j, une bibliothèque Java présente dans des milliers de produits',
+      facts: [
+        'Rendue publique le 9 décembre 2021, la faille était exploitable avec une simple chaîne ${jndi:ldap://…} écrite dans un journal.',
+        'Des scans massifs ont commencé dans les heures qui ont suivi. Beaucoup d’éditeurs ont mis des jours, voire des semaines, à savoir si leurs produits embarquaient Log4j.',
+        'Sans inventaire des composants, il est impossible de répondre vite à la question « suis-je touché ? ». C’est ce que le SBOM exigé par le CRA doit permettre.',
+        'Les correctifs n’ont souvent jamais atteint les équipements embarqués en fin de support, d’où l’obligation de support d’au moins 5 ans.',
+      ],
+    },
+    defenses: [
+      'Faire l’inventaire des produits concernés et les classer (par défaut, classe I, classe II, critique) dès maintenant',
+      'Générer un SBOM à chaque build (CycloneDX ou SPDX) et le croiser automatiquement avec les bases de CVE',
+      'Publier une politique de divulgation coordonnée (fichier security.txt, adresse de contact dédiée)',
+      'Préparer un processus de signalement 24 h / 72 h avec des rôles et des modèles prêts à l’emploi : il s’applique depuis septembre 2026',
+      'Annoncer et budgéter la période de support des mises à jour de sécurité, d’au moins 5 ans',
+      'Intégrer la sécurité au cycle de développement : analyse de risques, revue de code, tests, configuration sécurisée par défaut',
+    ],
+    quiz: [
+      {
+        question: 'Un fabricant découvre qu’une vulnérabilité de son produit est activement exploitée. Quel est son premier délai ?',
+        options: [
+          'Une alerte précoce sous 24 h',
+          'Une notification sous 72 h seulement',
+          'Un rapport sous 14 jours',
+          'Aucun délai si un correctif est en préparation',
+        ],
+        answer: 0,
+        explanation:
+          'Le CRA impose une alerte précoce sous 24 h, puis une notification sous 72 h, puis un rapport final au plus tard 14 jours après la mise à disposition du correctif.',
+      },
+      {
+        question: 'Quel élément le CRA exige-t-il pour savoir rapidement si un produit embarque un composant vulnérable ?',
+        options: ['Un pentest annuel', 'Un SBOM', 'Une certification ISO 27001', 'Un bug bounty'],
+        answer: 1,
+        explanation:
+          'Le SBOM (Software Bill of Materials) recense les composants du produit, au minimum les dépendances de premier niveau, dans un format lisible par machine. C’est la leçon tirée de Log4Shell.',
+      },
+      {
+        question: 'Lequel de ces produits n’entre pas dans le champ du CRA ?',
+        options: [
+          'Une caméra IP vendue dans l’UE',
+          'Une application mobile commerciale',
+          'Un dispositif médical',
+          'Un routeur Wi-Fi domestique',
+        ],
+        answer: 2,
+        explanation:
+          'Les dispositifs médicaux relèvent de leur propre réglementation (règlement MDR) et sont exclus du CRA, comme les véhicules et l’aviation.',
+      },
+      {
+        question: 'À partir de quand toutes les obligations du CRA s’appliquent-elles ?',
+        options: ['10 décembre 2024', '11 septembre 2026', '11 décembre 2027', '1er janvier 2030'],
+        answer: 2,
+        explanation:
+          'Le texte est entré en vigueur le 10 décembre 2024. Le signalement s’applique depuis le 11 septembre 2026 et l’application complète débute le 11 décembre 2027.',
+      },
+    ],
+    exerciseId: undefined,
+  },
 ];
 
 export function appendCourses(base: Course[]): Course[] {

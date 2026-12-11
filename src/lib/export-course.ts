@@ -4,10 +4,10 @@ import * as Sharing from 'expo-sharing';
 
 import { type Course } from '@/data/courses';
 
-const esc = (s: string): string =>
+export const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function slug(s: string): string {
+export function slug(s: string): string {
   return s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -16,7 +16,7 @@ function slug(s: string): string {
     .toLowerCase();
 }
 
-function bodyHtml(course: Course, withFooter = true): string {
+export function bodyHtml(course: Course, withFooter = true): string {
   const sections = course.sections
     .map(
       (s) =>
@@ -73,7 +73,7 @@ function coverHtml(courses: Course[]): string {
   `;
 }
 
-function collectionBodyHtml(courses: Course[]): string {
+export function collectionBodyHtml(courses: Course[]): string {
   const chapters = courses
     .map((c, i) => `<div class="chapter${i === 0 ? '' : ' newpage'}">${bodyHtml(c, false)}</div>`)
     .join('');

@@ -48,13 +48,11 @@ export const netScanEngine: TerminalEngine = {
     lines.push({ text: `$ ${raw}`, color: 'user' });
 
     if (raw.startsWith('arp-scan') || raw.startsWith('netdiscover') || raw.startsWith('scan ')) {
-      const found = (state.found as string[]) ?? [];
       state.found = Object.keys(HOSTS);
       goalsDone.push('scan-hosts');
       lines.push({ text: 'Interface eth0, plage 10.0.4.0/24 — 5 hôtes répondent :', color: 'ok' });
       Object.entries(HOSTS).forEach(([ip, h]) => {
         lines.push({ text: `  ${ip.padEnd(12)} ${h.name}`, color: 'text' });
-        if (!found.includes(ip)) found.push(ip);
       });
       lines.push({ text: 'Objectif suivant : nmap <ip> pour voir les ports ouverts.', color: 'accent' });
       return { lines, goalsDone, solved };
@@ -77,7 +75,7 @@ export const netScanEngine: TerminalEngine = {
       goalsDone.push('scan-ports');
       lines.push({ text: `PORT      STATE  SERVICE`, color: 'muted' });
       host.ports.split('   ').forEach((p) => {
-        const [port, , svc] = p.split(/\s+/);
+        const [port, svc] = p.split(/\s+/);
         lines.push({ text: `${port.padEnd(10)} open   ${svc}`, color: 'text' });
       });
       if (verbose && host.version) {
