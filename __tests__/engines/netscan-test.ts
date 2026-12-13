@@ -31,6 +31,16 @@ describe('netScanEngine', () => {
     expect(s.run('nmap -sV 10.0.4.1').solved).toBeFalsy();
   });
 
+  it('renvoie les versions avec -sV sur n’importe quel hôte (sans résoudre)', () => {
+    const s = startSession(netScanEngine);
+    const out = s.text('nmap -sV 10.0.4.1');
+    expect(out).toMatch(/VERSION/);
+    expect(out).toContain('OpenSSH 8.4p1');
+    expect(out).toContain('dnsmasq 2.90');
+    expect(s.goals.has('scan-ports')).toBe(true);
+    expect(s.solved).toBeFalsy();
+  });
+
   it('résout avec nmap -sV sur le NAS', () => {
     const s = startSession(netScanEngine);
     const out = s.text('nmap -sV 10.0.4.50');
